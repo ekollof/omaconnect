@@ -495,7 +495,9 @@ Item {
       // Attachment watch events are not an authorization to notify either.
       break
     case "mpris.update":
-      refreshMpris()
+      // Phones can emit dozens of these per second. Throttle, don't
+      // restart(): a restarted timer would never fire under a steady stream.
+      if (!mprisThrottle.running) mprisThrottle.start()
       break
     default:
       break
@@ -842,6 +844,13 @@ Item {
     running: true
     triggeredOnStart: true
     onTriggered: root.refresh()
+  }
+
+  Timer {
+    id: mprisThrottle
+    interval: 1000
+    repeat: false
+    onTriggered: root.refreshMpris()
   }
 
   Timer {
