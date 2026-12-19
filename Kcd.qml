@@ -691,8 +691,13 @@ Item {
           if (mountPath !== "") {
             root.actionStatus = "Mounted at " + mountPath
             // Open the mount in the default file manager (xdg-open resolves
-            // to Nautilus/Thunar/… per the user's defaults).
-            Quickshell.execDetached([root.helperBin, "exec", "--", "timeout", "-k", "1", "3", "xdg-open", mountPath])
+            // to Nautilus/Thunar/… per the user's defaults). No timeout
+            // wrapper: xdg-open runs foreground file managers (Flea,
+            // Thunar) in-process and blocks until the window closes, so
+            // `timeout 3` killed the manager seconds after opening it.
+            // execDetached is fire-and-forget, so a blocking opener cannot
+            // wedge the shell; it exits when the window closes.
+            Quickshell.execDetached([root.helperBin, "exec", "--", "xdg-open", mountPath])
           } else {
             root.actionStatus = out !== "" ? out.slice(0, 300) : "Mounted"
           }
